@@ -8,10 +8,12 @@ export default function Navbar({ user, onLogout }) {
           ['/manage-rooms', 'Kelola Ruangan'],
           ['/manage-users', 'Kelola Pengguna'],
           ['/rooms', 'Cari Ruangan'],
+          ['/team', 'Profil Anggota'],
         ]
       : [
           ['/rooms', 'Cari Ruangan'],
           ['/bookings', 'Peminjaman Saya'],
+          ['/team', 'Profil Anggota'],
         ]
 
   const initials = user.name

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { api } from '../api/client.js'
+import { api, IS_DEMO_MODE } from '../api/client.js'
 import Message from '../components/Message.jsx'
 
 const DEMO_ACCOUNTS = [
@@ -48,6 +48,11 @@ export default function Login({ onLogin }) {
           </div>
         </div>
         <Message error={error} />
+        {IS_DEMO_MODE && (
+          <div className="banner-info">
+            Mode Demo Vercel aktif — pilih akun demo di bawah untuk mencoba aplikasi secara langsung.
+          </div>
+        )}
         <label htmlFor="login-email">Email</label>
         <input
           id="login-email"
@@ -89,6 +94,9 @@ export default function Login({ onLogin }) {
 
         <p className="hint center">
           Belum punya akun? <Link to="/register">Daftar di sini</Link>
+        </p>
+        <p className="hint center">
+          Tugas-12 PaaS · <Link to="/team">Lihat Profil Anggota Kelompok HOREEE</Link>
         </p>
       </form>
     </div>

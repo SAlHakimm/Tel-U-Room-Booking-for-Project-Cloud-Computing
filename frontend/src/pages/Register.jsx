@@ -73,7 +73,8 @@ export default function Register() {
           {busy ? 'Menyimpan...' : 'Buat Akun'}
         </button>
         <p className="hint center">
-          Sudah punya akun? <Link to="/">Masuk</Link>
+          Sudah punya akun? <Link to="/">Masuk</Link> ·{' '}
+          <Link to="/team">Profil Anggota Kelompok HOREEE</Link>
         </p>
       </form>
     </div>

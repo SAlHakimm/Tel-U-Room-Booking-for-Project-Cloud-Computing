@@ -10,6 +10,7 @@ import MyBookings from './pages/MyBookings.jsx'
 import AdminDashboard from './pages/AdminDashboard.jsx'
 import ManageRooms from './pages/ManageRooms.jsx'
 import ManageUsers from './pages/ManageUsers.jsx'
+import TeamProfile from './pages/TeamProfile.jsx'
 
 export default function App() {
   const [session, setSession] = useState(() => loadSession())
@@ -42,6 +43,7 @@ export default function App() {
     return (
       <Routes>
         <Route path="/register" element={<Register />} />
+        <Route path="/team" element={<TeamProfile user={null} />} />
         <Route path="*" element={<Login onLogin={signIn} />} />
       </Routes>
     )
@@ -55,6 +57,7 @@ export default function App() {
         <Route path="/rooms" element={<SearchRooms />} />
         <Route path="/rooms/:roomId/book" element={<BookingForm user={user} />} />
         <Route path="/bookings" element={<MyBookings user={user} />} />
+        <Route path="/team" element={<TeamProfile user={user} />} />
         {isAdmin && <Route path="/dashboard" element={<AdminDashboard />} />}
         {isAdmin && <Route path="/manage-rooms" element={<ManageRooms />} />}
         {isAdmin && (

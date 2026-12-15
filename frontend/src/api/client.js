@@ -1,5 +1,11 @@
+import { mockApi } from './mockApi.js'
+
 // Satu-satunya tempat front-end berbicara dengan back-end, lewat HTTP.
-const BASE = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000'
+// Saat di-deploy ke Vercel tanpa VITE_API_BASE_URL, otomatis memakai demo mode in-memory.
+const isLocalHost =
+  typeof window !== 'undefined' && ['localhost', '127.0.0.1'].includes(window.location.hostname)
+const BASE = import.meta.env.VITE_API_BASE_URL || (isLocalHost ? 'http://localhost:8000' : '')
+export const IS_DEMO_MODE = !BASE
 const SESSION_KEY = 'telu.session'
 const LEGACY_USER_KEY = 'telu.user'
 
@@ -89,38 +95,66 @@ const qs = (params) => {
   return s ? `?${s}` : ''
 }
 
-export const api = {
-  login: (email, password) =>
-    request('/users/login', { method: 'POST', body: JSON.stringify({ email, password }) }),
-  logout: () => request('/users/logout', { method: 'POST' }),
-  register: (payload) =>
-    request('/users', { method: 'POST', body: JSON.stringify(payload) }),
+const currentToken = () => authToken || loadSession()?.token
 
-  listUsers: (filters = {}) => request(`/users${qs(filters)}`),
-  createUser: (payload) =>
-    request('/users', { method: 'POST', body: JSON.stringify(payload) }),
-  updateUser: (id, payload) =>
-    request(`/users/${id}`, { method: 'PUT', body: JSON.stringify(payload) }),
-  deleteUser: (id) => request(`/users/${id}`, { method: 'DELETE' }),
+export const api = IS_DEMO_MODE
+  ? {
+      login: (email, password) => mockApi.login(email, password),
+      logout: () => mockApi.logout(currentToken()),
+      register: (payload) => mockApi.register(payload, currentToken()),
 
-  listRooms: (filters = {}) => request(`/rooms${qs(filters)}`),
-  getRoom: (id) => request(`/rooms/${id}`),
-  createRoom: (payload) => request('/rooms', { method: 'POST', body: JSON.stringify(payload) }),
-  updateRoom: (id, payload) =>
-    request(`/rooms/${id}`, { method: 'PUT', body: JSON.stringify(payload) }),
-  deleteRoom: (id) => request(`/rooms/${id}`, { method: 'DELETE' }),
-  roomSchedule: (id, date) => request(`/rooms/${id}/schedule${qs({ date })}`),
+      listUsers: (filters = {}) => mockApi.listUsers(filters, currentToken()),
+      createUser: (payload) => mockApi.createUser(payload, currentToken()),
+      updateUser: (id, payload) => mockApi.updateUser(id, payload, currentToken()),
+      deleteUser: (id) => mockApi.deleteUser(id, currentToken()),
 
-  listBookings: (filters = {}) => request(`/bookings${qs(filters)}`),
-  createBooking: (payload) =>
-    request('/bookings', { method: 'POST', body: JSON.stringify(payload) }),
-  updateBooking: (id, payload) =>
-    request(`/bookings/${id}`, { method: 'PUT', body: JSON.stringify(payload) }),
-  cancelBooking: (id) => request(`/bookings/${id}`, { method: 'DELETE' }),
-  decide: (id, status, rejection_reason) =>
-    request(`/bookings/${id}/status`, {
-      method: 'PATCH',
-      body: JSON.stringify(rejection_reason ? { status, rejection_reason } : { status }),
-    }),
-  summary: (today) => request(`/bookings/summary${qs({ today })}`),
-}
+      listRooms: (filters = {}) => mockApi.listRooms(filters),
+      getRoom: (id) => mockApi.getRoom(id),
+      createRoom: (payload) => mockApi.createRoom(payload, currentToken()),
+      updateRoom: (id, payload) => mockApi.updateRoom(id, payload, currentToken()),
+      deleteRoom: (id) => mockApi.deleteRoom(id, currentToken()),
+      roomSchedule: (id, date) => mockApi.roomSchedule(id, date),
+
+      listBookings: (filters = {}) => mockApi.listBookings(filters, currentToken()),
+      createBooking: (payload) => mockApi.createBooking(payload, currentToken()),
+      updateBooking: (id, payload) => mockApi.updateBooking(id, payload, currentToken()),
+      cancelBooking: (id) => mockApi.cancelBooking(id, currentToken()),
+      decide: (id, status, rejection_reason) =>
+        mockApi.decide(id, status, rejection_reason, currentToken()),
+      summary: (today) => mockApi.summary(today, currentToken()),
+    }
+  : {
+      login: (email, password) =>
+        request('/users/login', { method: 'POST', body: JSON.stringify({ email, password }) }),
+      logout: () => request('/users/logout', { method: 'POST' }),
+      register: (payload) =>
+        request('/users', { method: 'POST', body: JSON.stringify(payload) }),
+
+      listUsers: (filters = {}) => request(`/users${qs(filters)}`),
+      createUser: (payload) =>
+        request('/users', { method: 'POST', body: JSON.stringify(payload) }),
+      updateUser: (id, payload) =>
+        request(`/users/${id}`, { method: 'PUT', body: JSON.stringify(payload) }),
+      deleteUser: (id) => request(`/users/${id}`, { method: 'DELETE' }),
+
+      listRooms: (filters = {}) => request(`/rooms${qs(filters)}`),
+      getRoom: (id) => request(`/rooms/${id}`),
+      createRoom: (payload) => request('/rooms', { method: 'POST', body: JSON.stringify(payload) }),
+      updateRoom: (id, payload) =>
+        request(`/rooms/${id}`, { method: 'PUT', body: JSON.stringify(payload) }),
+      deleteRoom: (id) => request(`/rooms/${id}`, { method: 'DELETE' }),
+      roomSchedule: (id, date) => request(`/rooms/${id}/schedule${qs({ date })}`),
+
+      listBookings: (filters = {}) => request(`/bookings${qs(filters)}`),
+      createBooking: (payload) =>
+        request('/bookings', { method: 'POST', body: JSON.stringify(payload) }),
+      updateBooking: (id, payload) =>
+        request(`/bookings/${id}`, { method: 'PUT', body: JSON.stringify(payload) }),
+      cancelBooking: (id) => request(`/bookings/${id}`, { method: 'DELETE' }),
+      decide: (id, status, rejection_reason) =>
+        request(`/bookings/${id}/status`, {
+          method: 'PATCH',
+          body: JSON.stringify(rejection_reason ? { status, rejection_reason } : { status }),
+        }),
+      summary: (today) => request(`/bookings/summary${qs({ today })}`),
+    }
