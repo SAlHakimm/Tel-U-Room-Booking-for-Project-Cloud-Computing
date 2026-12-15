@@ -10,7 +10,7 @@ dnf update -y
 dnf install -y python3.11 python3.11-pip nginx git
 
 APP_DIR=/opt/telu
-git clone https://github.com/<akun>/telu-room-booking.git "$APP_DIR" || true
+git clone https://github.com/SAlHakimm/Tel-U-Room-Booking-for-Project-Cloud-Computing.git "$APP_DIR" || true
 
 # ---------- Back-end: FastAPI sebagai service systemd ----------
 python3.11 -m pip install -r "$APP_DIR/backend/requirements.txt"
