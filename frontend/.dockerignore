@@ -1,0 +1,13 @@
+# Environment & secrets (never baked into image)
+.env
+.env.local
+.env.*.local
+
+# Dependencies & build output
+node_modules/
+dist/
+.vercel/
+npm-debug.log*
+
+# OS files
+.DS_Store

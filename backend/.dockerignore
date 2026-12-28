@@ -1,0 +1,16 @@
+# Environment & secrets (injected at runtime, never baked into image)
+.env
+.env.local
+.env.*.local
+
+# Python cache & virtual environments
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+*.egg-info/
+
+# Tests & OS files
+tests/
+.DS_Store

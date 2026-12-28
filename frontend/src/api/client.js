@@ -1,10 +1,9 @@
+import { env } from '../config/env.js'
 import { mockApi } from './mockApi.js'
 
 // Satu-satunya tempat front-end berbicara dengan back-end, lewat HTTP.
 // Saat di-deploy ke Vercel tanpa VITE_API_BASE_URL, otomatis memakai demo mode in-memory.
-const isLocalHost =
-  typeof window !== 'undefined' && ['localhost', '127.0.0.1'].includes(window.location.hostname)
-const BASE = import.meta.env.VITE_API_BASE_URL || (isLocalHost ? 'http://localhost:8000' : '')
+const BASE = env.apiBaseUrl
 export const IS_DEMO_MODE = !BASE
 const SESSION_KEY = 'telu.session'
 const LEGACY_USER_KEY = 'telu.user'

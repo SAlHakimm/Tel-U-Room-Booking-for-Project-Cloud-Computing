@@ -142,3 +142,34 @@ Hasil build akan ditulis ke `frontend/dist/`.
 ## Catatan
 
 Data berada di memori proses, sehingga me-restart backend mengembalikan data ke kondisi awal. Hal ini sesuai ketentuan mata kuliah (tanpa database) dan menjadi alasan tier data bersama diusulkan pada arsitektur Tugas-11 no. 5.
+
+
+---
+
+## Penerapan 3 Prinsip Twelve-Factor App (Tugas 13 — SaaS)
+
+1. **Codebase:** Seluruh kode (`backend/`, `frontend/`, `infra/`) dikelola dalam satu repositori Git dengan `.gitignore` agar file konfigurasi lokal (`.env`, `.env.local`) dan artefak build tidak ikut ter-commit.
+2. **Dependencies:**
+   - **Back-end (Python):** Dideklarasikan secara eksplisit pada `backend/conda.yml` (`conda env create --file=conda.yml` lalu `conda activate telu_room_booking_env`), `backend/requirements.txt`, serta diisolasi menggunakan `backend/Dockerfile`.
+   - **Front-end (JavaScript / React):** Dideklarasikan secara eksplisit pada `frontend/package.json` dan `frontend/package-lock.json`, serta diisolasi menggunakan `frontend/Dockerfile` (multi-stage Node + Nginx).
+3. **Development Configuration:**
+   - **Back-end:** Dikelola melalui `backend/app/config.py` (`python-dotenv`) dengan template `backend/.env.example` dan profil `backend/.env.development`. File `backend/.env` disimpan secara lokal (tidak di-push ke GitHub).
+   - **Front-end:** Dikelola melalui `frontend/src/config/env.js` (`import.meta.env`) dengan template `frontend/.env.example`, `frontend/.env.development`, dan `frontend/.env.production`. File `frontend/.env` / `.env.local` disimpan secara lokal (tidak di-push ke GitHub).
+
+## Menjalankan dengan Docker
+
+Salin template konfigurasi terlebih dahulu (file `.env` diabaikan oleh `.gitignore`):
+
+```bash
+cp backend/.env.example backend/.env
+cp frontend/.env.example frontend/.env
+```
+
+Lalu jalankan back-end dan front-end sekaligus dengan Docker Compose:
+
+```bash
+docker compose up --build
+```
+
+- **Front-end:** `http://localhost:5173`
+- **Back-end API:** `http://localhost:8000` (Swagger docs: `http://localhost:8000/docs`)
